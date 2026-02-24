@@ -1,16 +1,17 @@
-import * as React from 'react'
+import { cn } from '@/lib/utils'
+import { type ComponentProps, splitProps } from 'solid-js'
 
-import { cn } from '@frontend/lib/utils'
+function Label(props: ComponentProps<'label'>) {
+  const [prop, rest] = splitProps(props, ['class'])
 
-function Label({ class, ...props }: React.ComponentProps<'label'>) {
   return (
     <label
       data-slot="label"
       class={cn(
         'flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
-        class
+        prop.class
       )}
-      {...props}
+      {...rest}
     />
   )
 }

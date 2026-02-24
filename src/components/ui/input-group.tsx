@@ -1,21 +1,23 @@
 import { cva, type VariantProps } from 'class-variance-authority'
-import * as React from 'react'
+import { type ComponentProps, mergeProps, splitProps } from 'solid-js'
 
-import { Button } from '@frontend/components/ui/button'
-import { Input } from '@frontend/components/ui/input'
-import { Textarea } from '@frontend/components/ui/textarea'
-import { cn } from '@frontend/lib/utils'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
-function InputGroup({ class, ...props }: React.ComponentProps<'div'>) {
+function InputGroup(props: ComponentProps<'div'>) {
+  const [prop, rest] = splitProps(props, ['class'])
+
   return (
     <div
       data-slot="input-group"
       role="group"
       class={cn(
         'border-input dark:bg-input/30 has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-ring/50 has-[[data-slot][aria-invalid=true]]:ring-destructive/20 has-[[data-slot][aria-invalid=true]]:border-destructive dark:has-[[data-slot][aria-invalid=true]]:ring-destructive/40 has-disabled:bg-input/50 dark:has-disabled:bg-input/80 group/input-group relative flex h-8 w-full min-w-0 items-center rounded-lg border transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-disabled:opacity-50 has-[[data-slot=input-group-control]:focus-visible]:ring-3 has-[[data-slot][aria-invalid=true]]:ring-3 has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5',
-        class
+        prop.class
       )}
-      {...props}
+      {...rest}
     />
   )
 }
@@ -39,24 +41,24 @@ const inputGroupAddonVariants = cva(
   }
 )
 
-function InputGroupAddon({
-  class,
-  align = 'inline-start',
-  ...props
-}: React.ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>) {
+function InputGroupAddon(
+  props: ComponentProps<'div'> & VariantProps<typeof inputGroupAddonVariants>
+) {
+  const [prop, rest] = splitProps(props, ['class', 'align'])
+
   return (
     <div
       role="group"
       data-slot="input-group-addon"
-      data-align={align}
-      class={cn(inputGroupAddonVariants({ align }), class)}
+      data-align={prop.align}
+      class={cn(inputGroupAddonVariants({ align: prop.align }), prop.class)}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest('button')) {
           return
         }
         e.currentTarget.parentElement?.querySelector('input')?.focus()
       }}
-      {...props}
+      {...rest}
     />
   )
 }
@@ -75,61 +77,73 @@ const inputGroupButtonVariants = cva('gap-2 text-sm shadow-none flex items-cente
   }
 })
 
-function InputGroupButton({
-  class,
-  type = 'button',
-  variant = 'ghost',
-  size = 'xs',
-  ...props
-}: Omit<React.ComponentProps<typeof Button>, 'size' | 'type'> &
-  VariantProps<typeof inputGroupButtonVariants> & {
-    type?: 'button' | 'submit' | 'reset'
-  }) {
+function InputGroupButton(
+  props: Omit<ComponentProps<typeof Button>, 'size' | 'type'> &
+    VariantProps<typeof inputGroupButtonVariants> & {
+      type?: 'button' | 'submit' | 'reset'
+    }
+) {
+  const merged = mergeProps(
+    {
+      type: 'button',
+      variant: 'ghost',
+      size: 'xs'
+    } as const,
+    props
+  )
+  const [prop, rest] = splitProps(merged, ['class', 'type', 'variant', 'size'])
+
   return (
     <Button
-      type={type}
-      data-size={size}
-      variant={variant}
-      class={cn(inputGroupButtonVariants({ size }), class)}
-      {...props}
+      type={prop.type}
+      data-size={prop.size}
+      variant={prop.variant}
+      class={cn(inputGroupButtonVariants({ size: prop.size }), prop.class)}
+      {...rest}
     />
   )
 }
 
-function InputGroupText({ class, ...props }: React.ComponentProps<'span'>) {
+function InputGroupText(props: ComponentProps<'span'>) {
+  const [prop, rest] = splitProps(props, ['class'])
+
   return (
     <span
       class={cn(
         "text-muted-foreground flex items-center gap-2 text-sm [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-        class
+        prop.class
       )}
-      {...props}
+      {...rest}
     />
   )
 }
 
-function InputGroupInput({ class, ...props }: React.ComponentProps<'input'>) {
+function InputGroupInput(props: ComponentProps<'input'>) {
+  const [prop, rest] = splitProps(props, ['class'])
+
   return (
     <Input
       data-slot="input-group-control"
       class={cn(
         'flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
-        class
+        prop.class
       )}
-      {...props}
+      {...rest}
     />
   )
 }
 
-function InputGroupTextarea({ class, ...props }: React.ComponentProps<'textarea'>) {
+function InputGroupTextarea(props: ComponentProps<'textarea'>) {
+  const [prop, rest] = splitProps(props, ['class'])
+
   return (
     <Textarea
       data-slot="input-group-control"
       class={cn(
         'flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 disabled:bg-transparent aria-invalid:ring-0 dark:bg-transparent dark:disabled:bg-transparent',
-        class
+        prop.class
       )}
-      {...props}
+      {...rest}
     />
   )
 }
